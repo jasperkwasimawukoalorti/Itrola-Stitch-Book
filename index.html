@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StitchBook</title>
+<style>
+:root{--bg:#faf6f1;--card:#fff;--tx:#2b2220;--mu:#7a6a64;--ac:#a8325a;--ac2:#f6e3ea;--bd:#e7ddd5;--ok:#2f7d4f;--warn:#c26a00;--bad:#b3261e}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1716;--card:#272020;--tx:#f3e9e4;--mu:#b5a49d;--ac:#e07a9f;--ac2:#3a2530;--bd:#3b3130;--ok:#6cc790;--warn:#f0a24b;--bad:#ff8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1716;--card:#272020;--tx:#f3e9e4;--mu:#b5a49d;--ac:#e07a9f;--ac2:#3a2530;--bd:#3b3130;--ok:#6cc790;--warn:#f0a24b;--bad:#ff8a80;color-scheme:dark}
+.tg{padding:6px 10px;margin-left:auto;font-size:16px;line-height:1}.tgf{position:fixed;top:12px;right:12px;z-index:3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--bd)}
+header b{font:700 18px Georgia,serif;color:var(--ac)}.logo{width:36px;height:36px;object-fit:contain;border-radius:8px}
+#dr{position:fixed;inset:0;z-index:9;visibility:hidden}#dr.open{visibility:visible}.back{position:absolute;inset:0;background:#0006;opacity:0;transition:.2s}.open .back{opacity:1}
+nav{position:absolute;left:0;top:0;bottom:0;width:260px;max-width:80%;background:var(--card);padding:18px 10px;transform:translateX(-100%);transition:.2s;display:flex;flex-direction:column;gap:4px}.open nav{transform:none}
+nav a{padding:11px 12px;border-radius:10px;cursor:pointer}nav a.on{background:var(--ac2);color:var(--ac);font-weight:600}
+main{max-width:820px;margin:0 auto;padding:6px 14px 70px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin:12px 0}.auth{max-width:420px;margin:40px auto}
+h1{font:700 22px Georgia,serif;margin:6px 0;color:var(--ac)}h2{font:600 18px Georgia,serif;margin:12px 0 6px}h3{font-size:14px;margin:14px 0 6px;color:var(--ac)}
+label{display:block;font-size:12.5px;color:var(--mu);margin:8px 0 3px}
+input,select,textarea,button{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:9px;padding:9px 10px;width:100%}
+textarea{min-height:64px}button{cursor:pointer;width:auto}button.p{background:var(--ac);color:#fff;border-color:var(--ac)}button.on{background:var(--ac2);border-color:var(--ac);color:var(--ac)}
+button.s{padding:5px 10px;font-size:13px}button.big{width:100%;padding:14px;font-size:17px}button.x{color:var(--bad)}
+a{color:var(--ac);cursor:pointer}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;background:var(--ac2);color:var(--ac)}
+.mu{color:var(--mu);font-size:13px}.bad{color:var(--bad)}.ok{color:var(--ok)}.warn{color:var(--warn)}
+.bar{height:7px;background:var(--bd);border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--ac)}
+img.ph{width:90px;height:90px;object-fit:cover;border-radius:10px;border:1px solid var(--bd);background:var(--ac2);cursor:zoom-in}
+.msg{padding:7px 10px;border-radius:10px;margin:4px 0;max-width:85%;background:var(--ac2)}.msg.a{background:var(--bg);border:1px solid var(--bd);margin-left:auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.stats div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px}.stats b{display:block;font-size:19px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:20;max-width:90%}
+#ov{position:fixed;inset:0;z-index:12;background:var(--bg);overflow:auto;padding:14px}.inv{background:#fff;color:#222;max-width:640px;margin:0 auto;padding:20px;border:1px solid var(--bd);border-radius:10px}.inv table{width:100%;border-collapse:collapse}.inv td,.inv th{padding:6px;border-bottom:1px solid #ddd;text-align:left}
+@media print{body *{visibility:hidden}.inv,.inv *{visibility:visible}.inv{position:absolute;left:0;top:0;width:100%;border:0}}
+</style></head><body><div id="root"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+/* >>> EDIT THESE TWO (Supabase → Project Settings → API). The anon key is public by design; privacy comes from the database rules. */
+const SUPABASE_URL="https://YOUR-PROJECT.supabase.co",SUPABASE_ANON_KEY="YOUR-ANON-KEY";
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const $=s=>document.querySelector(s);
+const eff=()=>document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+try{const t=localStorage.getItem("sb-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}
+function toggleTheme(){const t=eff()=="dark"?"light":"dark";document.documentElement.dataset.theme=t;try{localStorage.setItem("sb-theme",t)}catch(e){}document.querySelectorAll(".tg").forEach(b=>b.textContent=t=="dark"?"☀️":"🌙")}
+const tgl=c=>`<button class="tg ${c||""}" onclick="toggleTheme()" aria-label="Switch light/dark mode">${eff()=="dark"?"☀️":"🌙"}</button>`;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const STAT=["Received","Cutting","Sewing","Fitting","Ready","Collected"];
+const CUR={GHS:"GH₵",NGN:"₦",USD:"$",GBP:"£",EUR:"€",KES:"KSh",ZAR:"R",XOF:"CFA",CAD:"C$",UGX:"USh",TZS:"TSh",INR:"₹"};
+const C0=["Neck","Shoulder","Chest","Waist","Hip","Sleeve length","Round arm","Top length"];
+const FIELDS={"Female|Adult":["Neck","Shoulder","Chest","Bust point","Under-bust","Waist","Hip","Sleeve length","Round arm","Top length","Dress/gown length","Skirt length","Trouser length","Thigh","Knee","Ankle/bottom"],"Male|Adult":[...C0,"Trouser length","Thigh","Knee","Ankle/bottom","Crotch depth","Full length (kaftan)"],"Child":["Height","Neck","Shoulder","Chest","Waist","Hip","Sleeve length","Top length","Dress/skirt length","Trouser length"]};
+const fieldsFor=(g,a)=>a=="Child"?FIELDS.Child:a=="Adolescent"?FIELDS[g+"|Adult"].filter(f=>!/Under-bust|Crotch|Bust point/.test(f)):FIELDS[g+"|Adult"];
+let U=null,P=null,S={},V="home",A=null,menu=false,mode="login",draft={g:"Female",a:"Adult",unit:"cm",m:{}},CO=null,tick=null,rt=0,flt="Active",qs="";
+const isA=()=>P?.role=="admin";
+const money=(n,c)=>(CUR[c||S.currency]||c||S.currency||"")+" "+(+n||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmt=d=>d?new Date(d).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}):"—";
+const days=d=>d?Math.round((new Date(d)-new Date(new Date().toDateString()))/864e5):null;
+const paid=o=>(o.payments||[]).filter(p=>p.status=="confirmed").reduce((a,p)=>a+ +p.amount,0),bal=o=>(+o.price||0)-paid(o);
+const toast=t=>{const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),3000)};
+const err=e=>{console.error(e);toast("Error: "+(e?.message||e))};
+const ping=(event,id)=>sb.functions.invoke("notify",{body:{event,order_id:id}}).catch(()=>{});
+const logoUrl=()=>S.logo_path?sb.storage.from("branding").getPublicUrl(S.logo_path).data.publicUrl:"";
+const mapsUrl=()=>S.gps_lat&&S.gps_lng?`https://www.google.com/maps?q=${S.gps_lat},${S.gps_lng}`:"";
+/* ----- helpers: photos ----- */
+const shrink=(f,max)=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(r,"image/jpeg",.7)};im.src=fr.result};fr.readAsDataURL(f)});
+async function up(f,max){const b=await shrink(f,max),p=`${U.id}/${crypto.randomUUID()}.jpg`,{error}=await sb.storage.from("uploads").upload(p,b,{contentType:"image/jpeg"});if(error)throw error;return p}
+const sig=new Map();
+async function hydrate(){for(const i of document.querySelectorAll("img[data-p]")){const p=i.dataset.p;if(!sig.has(p)){const{data}=await sb.storage.from("uploads").createSignedUrl(p,3600);sig.set(p,data?.signedUrl)}i.src=sig.get(p)||""}}
+const pimg=(p,l)=>p?`<div><img class="ph" data-p="${esc(p)}" onclick="window.open(this.src)" alt=""><div class="mu">${l}</div></div>`:"";
+/* ----- boot & auth ----- */
+async function boot(){
+ const{data:s}=await sb.from("shop").select("*").eq("id",1).maybeSingle();S=s||{};
+ const{data:{session}}=await sb.auth.getSession();await setUser(session?.user);
+ sb.auth.onAuthStateChange(async(e,s)=>{if(e=="PASSWORD_RECOVERY"){const p=prompt("Choose a new password (8+ characters)");if(p)sb.auth.updateUser({password:p}).then(()=>toast("Password changed"))}
+  else if((e=="SIGNED_IN"&&s?.user?.id!==U?.id)||e=="SIGNED_OUT")await setUser(s?.user)});
+}
+async function setUser(u){U=u||null;P=null;if(U){const{data}=await sb.from("profiles").select("*").eq("id",U.id).maybeSingle();P=data;V=isA()?"dash":"home"}render()}
+async function signUp(){const n=$("#an").value.trim(),p=$("#ap").value.trim(),e=$("#ae").value.trim(),w=$("#aw").value;if(!n||!p||!e||w.length<8)return toast("Fill every field (password 8+ characters)");
+ const{error}=await sb.auth.signUp({email:e,password:w,options:{data:{name:n,phone:p},emailRedirectTo:location.origin+location.pathname}});error?err(error):(toast("Check your email to confirm your account, then sign in."),mode="login",render())}
+async function signIn(){const{error}=await sb.auth.signInWithPassword({email:$("#ae").value.trim(),password:$("#aw").value});if(error)err(error)}
+async function forgot(){const e=$("#ae").value.trim();if(!e)return toast("Type your email first");await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});toast("Reset link sent to your email")}
+const signOut=async()=>{await sb.auth.signOut()};
+function authHTML(){const su=mode=="signup",lg=logoUrl();
+ return `<div class="auth card">${lg?`<img class="logo" src="${lg}" alt="">`:""}<h1>${esc(S.name||"StitchBook")}</h1><p class="mu">${su?"Create your account":"Sign in to place orders and track progress"}</p>
+ ${su?`<label>Full name</label><input id="an"><label>Phone / WhatsApp (with country code, e.g. +233…)</label><input id="ap" type="tel">`:""}
+ <label>Email</label><input id="ae" type="email"><label>Password</label><input id="aw" type="password">
+ <p><button class="p" onclick="${su?"signUp()":"signIn()"}">${su?"Create account":"Sign in"}</button></p>
+ <p class="mu"><a onclick="mode='${su?"login":"signup"}';render()">${su?"I already have an account":"Create an account"}</a>${su?"":` · <a onclick="forgot()">Forgot password</a>`}</p></div>`}
+/* ----- shell ----- */
+const go=(v,a)=>{V=v;A=a;menu=false;render()};
+async function render(){
+ clearInterval(tick);const my=++rt,root=$("#root");
+ if(!U||!P){root.innerHTML=U&&!P?'<div class="auth card">Setting up your profile… <a onclick="location.reload()">Reload</a></div>':authHTML()+tgl("tgf");return}
+ const nav=isA()?[["dash","Dashboard"],["orders","All orders"],["pay","Payments to confirm"],["inbox","Messages"],["shop","Shop & branding"],["prof","My account"]]:[["home","Home"],["new","New order"],["orders","My orders"],["meas","My measurements"],["prof","Profile & privacy"]],lg=logoUrl();
+ root.innerHTML=`<header><button onclick="menu=true;$('#dr').classList.add('open')">☰</button>${lg?`<img class="logo" src="${lg}" alt="">`:""}<b>${esc(S.name||"StitchBook")}</b>${tgl()}</header>
+ <div id="dr" class="${menu?"open":""}"><div class="back" onclick="$('#dr').classList.remove('open')"></div><nav>${nav.map(([k,l])=>`<a class="${V==k?"on":""}" onclick="go('${k}')">${l}</a>`).join("")}<a onclick="signOut()" style="margin-top:auto">Sign out</a></nav></div><main><p class="mu">Loading…</p></main>`;
+ try{const h=await VIEWS[V]();if(my!=rt)return;$("main").innerHTML=h;hydrate();if(V=="order")tick=setInterval(refreshMsgs,20000)}catch(e){err(e)}
+}
+const findUs=()=>S.address_mail||S.email||S.phone||S.location||mapsUrl()?`<div class="card"><h3>Find us</h3>${S.location?`<div>📍 ${esc(S.location)}</div>`:""}${S.address_mail?`<div>✉ ${esc(S.address_mail)}</div>`:""}${S.email?`<div>@ ${esc(S.email)}</div>`:""}${S.phone?`<div>📞 ${esc(S.phone)}</div>`:""}${mapsUrl()?`<div><a href="${mapsUrl()}" target="_blank" rel="noopener">Open GPS location in Maps</a></div>`:""}</div>`:"";
+async function getOrders(){const{data,error}=await sb.from("orders").select("*, payments(*), profiles(name,phone,email)").order("tendered_at",{ascending:false});if(error)throw error;return data||[]}
+function oCard(o){const i=STAT.indexOf(o.status),pr=o.price_status;
+ return `<div class="card" style="margin:8px 0"><div class="row sp"><b>${esc(o.tag)} · ${esc(o.part)}${isA()?` <span class="mu">— ${esc(o.profiles?.name)}</span>`:""}</b><span class="pill">${esc(o.status)}</span></div>
+ <div class="bar"><i style="width:${(i+1)/STAT.length*100}%"></i></div><div class="mu">Claim by ${fmt(o.claim_date)}${o.fitting_date?" · Fitting "+fmt(o.fitting_date):""}${o.urgent?" · ⚡ Rush":""}</div>
+ <div>${pr=="none"?'<span class="mu">Price not set yet</span>':pr=="proposed"?`<b class="warn">${money(o.price,o.currency)} — ${isA()?"awaiting client":"please confirm"}</b>`:pr=="declined"?`<b class="bad">Price queried (${money(o.price,o.currency)})</b>`:`${money(o.price,o.currency)} · <b class="${bal(o)>0?"warn":"ok"}">${bal(o)>0?"Due "+money(bal(o),o.currency):"Settled"}</b>`}${(o.payments||[]).some(p=>p.status=="pending")?' · <span class="pill">payment pending</span>':""}</div>
+ <p><button class="s p" onclick="go('order','${o.id}')">Open</button></p></div>`}
+/* ----- views ----- */
+const VIEWS={
+ async home(){const o=await getOrders(),act=o.filter(x=>x.status!="Collected"),ask=o.filter(x=>x.price_status=="proposed");
+  return `<h2>Hello, ${esc(P.name)}</h2><button class="p big" onclick="go('new')">＋ New order</button>${ask.length?`<div class="card warn">💰 ${ask.length} order(s) need your price confirmation. <a onclick="go('orders')">Review</a></div>`:""}<h3>In progress</h3>${act.slice(0,3).map(oCard).join("")||'<p class="mu">No active orders.</p>'}${findUs()}`},
+ async orders(){const o=await getOrders(),q=qs.toLowerCase(),l=o.filter(x=>(!isA()||flt=="All"||(flt=="Active"?x.status!="Collected":x.status==flt))&&(!q||(x.tag+(x.profiles?.name||"")+(x.profiles?.phone||"")).toLowerCase().includes(q)));
+  return `<h2>${isA()?"All orders":"My orders"}</h2>${isA()?`<div class="row"><input style="flex:1" placeholder="Search name, phone, tag" value="${esc(qs)}" onchange="qs=this.value;render()"><select style="width:auto" onchange="flt=this.value;render()">${["Active","All",...STAT].map(s=>`<option ${s==flt?"selected":""}>${s}</option>`).join("")}</select></div>`:""}${l.map(oCard).join("")||'<p class="mu">Nothing here yet.</p>'}`},
+ async new(){const{data:h}=await sb.from("measurements").select("*").eq("client_id",U.id).order("created_at",{ascending:false}).limit(12),d=draft;window._h=h||[];
+  return `<h2>New order</h2><div class="card"><div class="g2"><div><label>Client is</label><select id="g" onchange="kd(1)"><option ${d.g=="Female"?"selected":""}>Female<option ${d.g=="Male"?"selected":""}>Male</select></div><div><label>Age group</label><select id="a" onchange="kd(1)">${["Adult","Adolescent","Child"].map(x=>`<option ${d.a==x?"selected":""}>${x}`).join("")}</select></div></div>
+  ${(h||[]).length?`<label>Reuse earlier measurements</label><select onchange="useH(this.value)"><option value="">— choose a saved set —</option>${h.map((x,i)=>`<option value="${i}">${fmt(x.created_at)} · ${esc(x.gender)} ${esc(x.age_group)}</option>`).join("")}</select>`:""}
+  <div class="row sp"><h3>Measurements</h3><select id="u" style="width:auto" onchange="kd(1)"><option ${d.unit=="cm"?"selected":""}>cm<option ${d.unit=="in"?"selected":""}>in</select></div>
+  <div class="g">${fieldsFor(d.g,d.a).map(x=>`<div><label>${x}</label><input type="number" step="0.1" data-m="${esc(x)}" value="${esc(d.m[x]??"")}" onchange="kd()"></div>`).join("")}</div>
+  <h3>Fabric</h3><label>Fabric type / colour / yards</label><input id="fab" value="${esc(d.fab)}" onchange="kd()"><label>Photo of fabric</label><input type="file" accept="image/*" onchange="draft.fabF=this.files[0]">
+  <h3>Style</h3><label>Attire part</label><select id="part" onchange="kd()">${["Top only","Bottom only","Top & bottom (two-piece)","One-piece (dress / gown / kaftan)","Full outfit (3+ pieces)"].map(x=>`<option ${d.part==x?"selected":""}>${esc(x)}`).join("")}</select>
+  <label>Describe the style</label><textarea id="sty" onchange="kd()">${esc(d.sty)}</textarea><label>Inspiration photo</label><input type="file" accept="image/*" onchange="draft.insF=this.files[0]">
+  <div class="g2"><div><label>Date needed</label><input type="date" id="cl" value="${esc(d.cl)}" onchange="kd()"></div><div><label>Urgent?</label><select id="ur" onchange="kd()"><option>No<option ${d.ur=="Yes"?"selected":""}>Yes</select></div></div>
+  <p><button class="p" id="sb" onclick="submitOrder()">Tender order</button></p></div>`},
+ async meas(){const{data:h}=await sb.from("measurements").select("*").eq("client_id",U.id).order("created_at",{ascending:false});
+  return `<h2>My measurements</h2><p class="mu">Only you and the tailor can see these. Deleting removes them from your saved history. (Figures copied onto an existing order stay with that order until you delete the order.)</p>${(h||[]).map(x=>`<div class="card"><div class="row sp"><b>${fmt(x.created_at)} · ${esc(x.gender)} ${esc(x.age_group)} (${esc(x.unit)})</b><button class="s x" onclick="delMeas('${x.id}')">Delete</button></div><div class="mu">${Object.entries(x.vals).map(([k,v])=>`${esc(k)}: ${esc(v)}`).join(" · ")}</div></div>`).join("")||'<p class="mu">No saved measurements.</p>'}${(h||[]).length?'<button class="x" onclick="delMeas()">Delete all my measurement history</button>':""}`},
+ async prof(){return `<h2>${isA()?"My account":"Profile & privacy"}</h2><div class="card"><label>Name</label><input id="pn" value="${esc(P.name)}"><label>Phone / WhatsApp (with country code)</label><input id="pp" value="${esc(P.phone)}"><label>Email</label><input value="${esc(P.email)}" disabled><p><button class="p" onclick="saveProf()">Save</button></p><p class="mu">Your phone and email are used for order notifications.</p></div>
+  ${isA()?"":`<div class="card"><h3>Privacy</h3><p class="mu">Your orders, photos, measurements and messages are visible only to you and the tailor.</p><button class="x" onclick="wipe()">Delete all my data (orders, photos, measurements)</button></div>`}`},
+ async dash(){const o=await getOrders(),act=o.filter(x=>x.status!="Collected"),pend=o.flatMap(x=>x.payments||[]).filter(p=>p.status=="pending").length,owed=o.filter(x=>x.price_status=="confirmed").reduce((a,x)=>a+Math.max(0,bal(x)),0),
+  od=act.filter(x=>x.claim_date&&days(x.claim_date)<0),rem=act.filter(x=>(x.fitting_date&&days(x.fitting_date)>=0&&days(x.fitting_date)<=2)||x.status=="Ready"||od.includes(x));
+  return `<h2>Dashboard</h2><div class="stats"><div><b>${act.length}</b>Open orders</div><div><b class="${od.length?"bad":""}">${od.length}</b>Overdue</div><div><b class="${pend?"warn":""}">${pend}</b>Payments to confirm</div><div><b>${money(owed)}</b>Owed (confirmed prices)</div></div>
+  ${rem.length?`<div class="card"><h3>🔔 Needs attention</h3>${rem.map(x=>`<div class="row sp"><span>${esc(x.tag)} · ${esc(x.profiles?.name)} — ${x.status=="Ready"?"ready, contact client":x.fitting_date&&days(x.fitting_date)>=0&&days(x.fitting_date)<=2?"fitting "+fmt(x.fitting_date):"overdue"}</span><a onclick="go('order','${x.id}')">Open</a></div>`).join("")}</div>`:""}`},
+ async pay(){const{data}=await sb.from("payments").select("*, orders(tag,currency)").eq("status","pending").order("created_at");
+  return `<h2>Payments to confirm</h2>${(data||[]).map(p=>`<div class="card"><b>${esc(p.orders?.tag)} · ${money(p.amount,p.orders?.currency)}</b> <span class="pill">${esc(p.method)}</span><div class="mu">Ref: ${esc(p.reference)||"—"} · ${fmt(p.created_at)}</div>${pimg(p.screenshot,"Screenshot")}<p class="row"><button class="p s" onclick="payDecision('${p.id}','confirmed','${p.order_id}')">Confirm received</button><button class="s x" onclick="payDecision('${p.id}','rejected','${p.order_id}')">Reject</button><button class="s" onclick="go('order','${p.order_id}')">Open order</button></p></div>`).join("")||'<p class="mu">Nothing waiting.</p>'}`},
+ async inbox(){const{data}=await sb.from("messages").select("*, orders(tag)").eq("from_admin",false).order("created_at",{ascending:false}).limit(40);
+  return `<h2>Client messages</h2>${(data||[]).map(m=>`<div class="card" onclick="go('order','${m.order_id}')" style="cursor:pointer"><b>${esc(m.orders?.tag)}</b> <span class="mu">${new Date(m.created_at).toLocaleString()}</span><div>${esc(m.body)}</div></div>`).join("")||'<p class="mu">No messages yet.</p>'}`},
+ async shop(){const{data:sp}=await sb.from("shop_private").select("*").eq("id",1).maybeSingle(),s=S,f=(k,l,t="text")=>`<label>${l}</label><input id="s_${k}" type="${t}" value="${esc(s[k])}">`;
+  return `<h2>Shop & branding</h2><div class="card">${f("name","Company / shop name")}<label>Logo</label><input type="file" accept="image/*" id="s_logo">${logoUrl()?`<p><img class="logo" src="${logoUrl()}" alt=""></p>`:""}
+  ${f("email","Public email")}${f("phone","Public phone")}${f("address_mail","Mailing (snail mail) address")}${f("location","Location / directions (e.g. near the market, Akim Manso)")}
+  <div class="g2">${f("gps_lat","GPS latitude")}${f("gps_lng","GPS longitude")}</div><p><button class="s" onclick="useGps()">Use my current location</button></p>
+  <label>Currency code (GHS, NGN, USD, GBP, EUR, KES, ZAR, XOF… or any code)</label><input id="s_currency" list="cl" value="${esc(s.currency)}"><datalist id="cl">${Object.keys(CUR).map(c=>`<option>${c}`).join("")}</datalist>
+  <label>Payment instructions shown to clients (MoMo number/network, bank name/account)</label><textarea id="s_pay_info">${esc(s.pay_info)}</textarea><label>Invoice footer note</label><textarea id="s_invoice_note">${esc(s.invoice_note)}</textarea>
+  <h3>🔔 Where YOU get notified</h3><label>Your email</label><input id="s_ae" value="${esc(sp?.admin_email)}"><label>Your WhatsApp number (with country code)</label><input id="s_aw" value="${esc(sp?.admin_whatsapp)}"><p class="mu">These are private and never shown to clients.</p>
+  <p><button class="p" onclick="saveShop()">Save</button></p></div>`},
+ order:vOrder
+};
+/* ----- client actions ----- */
+function kd(re){if(!$("#g"))return;const m={};document.querySelectorAll("[data-m]").forEach(i=>{if(i.value)m[i.dataset.m]=i.value});
+ draft={...draft,g:$("#g").value,a:$("#a").value,unit:$("#u").value,fab:$("#fab").value,part:$("#part").value,sty:$("#sty").value,cl:$("#cl").value,ur:$("#ur").value,m:{...draft.m,...m}};if(re)render()}
+function useH(i){const h=window._h[i];if(h){kd();draft.g=h.gender;draft.a=h.age_group;draft.unit=h.unit;draft.m={...h.vals};render()}}
+async function submitOrder(){kd();const d=draft,b=$("#sb");b.disabled=true;
+ try{const fp=d.fabF?await up(d.fabF,500):null,ip=d.insF?await up(d.insF,500):null,tag="SB-"+Math.random().toString(36).slice(2,6).toUpperCase(),m=Object.fromEntries(Object.entries(d.m).filter(([k,v])=>v!==""));
+  const{data,error}=await sb.from("orders").insert({tag,part:d.part||"Top only",style:d.sty,fabric:d.fab,fabric_photo:fp,inspo_photo:ip,gender:d.g,age_group:d.a,unit:d.unit,vals:m,urgent:d.ur=="Yes",claim_date:d.cl||null}).select().single();if(error)throw error;
+  if(Object.keys(m).length)await sb.from("measurements").insert({gender:d.g,age_group:d.a,unit:d.unit,vals:m});
+  ping("new_order",data.id);draft={g:d.g,a:d.a,unit:d.unit,m:{}};toast("Order tendered ✔");go("order",data.id)}catch(e){err(e);b.disabled=false}}
+async function delMeas(id){if(!confirm(id?"Delete this saved set?":"Delete ALL your saved measurements?"))return;const q=sb.from("measurements").delete().eq("client_id",U.id);await(id?q.eq("id",id):q);render()}
+async function wipe(){if(!confirm("Permanently delete ALL your orders, photos, payments records, messages and measurements? This cannot be undone."))return;
+ const{data:f}=await sb.storage.from("uploads").list(U.id,{limit:1000});if(f?.length)await sb.storage.from("uploads").remove(f.map(x=>U.id+"/"+x.name));
+ await sb.from("orders").delete().eq("client_id",U.id);await sb.from("measurements").delete().eq("client_id",U.id);toast("All your data was deleted");go("home")}
+async function saveProf(){const{error}=await sb.from("profiles").update({name:$("#pn").value.trim(),phone:$("#pp").value.trim()}).eq("id",U.id);if(error)return err(error);P={...P,name:$("#pn").value.trim(),phone:$("#pp").value.trim()};toast("Saved")}
+/* ----- order page (both roles) ----- */
+const msgsHTML=ms=>(ms||[]).map(m=>`<div class="msg ${m.from_admin?(isA()?"a":""):(isA()?"":"a")}"><div class="mu">${m.from_admin?"Tailor":"Client"} · ${new Date(m.created_at).toLocaleString()}</div>${esc(m.body)}</div>`).join("")||'<p class="mu">No messages.</p>';
+async function refreshMsgs(){if(!$("#thread"))return;const{data}=await sb.from("messages").select("*").eq("order_id",A).order("created_at");$("#thread").innerHTML=msgsHTML(data)}
+async function vOrder(){
+ const{data:o}=await sb.from("orders").select("*, payments(*), profiles(name,phone,email)").eq("id",A).maybeSingle();if(!o)return'<p>Order not found.</p>';CO=o;
+ const{data:ms}=await sb.from("messages").select("*").eq("order_id",A).order("created_at");let note="",hs=[];
+ if(isA()){note=(await sb.from("admin_notes").select("note").eq("order_id",A).maybeSingle()).data?.note||"";hs=(await sb.from("measurements").select("created_at").eq("client_id",o.client_id).order("created_at",{ascending:false}).limit(6)).data||[]}
+ const i=STAT.indexOf(o.status),pr=o.price_status,A_=isA();
+ return `<p><a onclick="go('orders')">← Orders</a></p><div class="card"><div class="row sp"><h2 style="margin:0">${esc(o.tag)} · ${esc(o.part)}</h2><span class="pill">${esc(o.status)}</span></div>
+ ${A_?`<div class="mu">${esc(o.profiles?.name)} · ${esc(o.profiles?.phone)} · ${esc(o.profiles?.email)}</div><h3>Progress</h3><div class="row">${STAT.map(s=>`<button class="s ${o.status==s?"on":""}" onclick="setStatus('${s}')">${s}</button>`).join("")}</div>`:`<div class="bar"><i style="width:${(i+1)/STAT.length*100}%"></i></div><div class="mu">${STAT.map((s,k)=>k<=i?"<b>"+s+"</b>":s).join(" → ")}</div>`}
+ <div class="g" style="margin-top:8px">${[["claim_date","Claim / demand date"],["ready_date","Ready date"],["fitting_date","Fitting date"]].map(([k,l])=>`<div><label>${l}</label>${A_?`<input type="date" value="${o[k]||""}" onchange="setDate('${k}',this.value)">`:`<div>${fmt(o[k])}</div>`}</div>`).join("")}</div><div class="mu">Tendered ${fmt(o.tendered_at)}${o.urgent?" · ⚡ Rush":""}</div>
+ <h3>Style</h3><div>${esc(o.style)||'<span class="mu">no description</span>'}</div><div class="row" style="margin-top:8px">${pimg(o.inspo_photo,"Inspiration")}${pimg(o.fabric_photo,"Fabric")}</div><div class="mu">Fabric: ${esc(o.fabric)||"—"}</div>
+ <h3>Measurements (${esc(o.unit)})</h3>${A_?`<div class="g">${fieldsFor(o.gender,o.age_group).map(k=>`<div><label>${esc(k)}</label><input type="number" step="0.1" data-m="${esc(k)}" value="${esc((o.vals||{})[k]??"")}"></div>`).join("")}</div><p><button class="s p" onclick="saveMeas()">Save (also adds to client's history)</button> <span class="mu">${hs.length>1?hs.length+" saved sets":""}</span></p>`:`<div class="mu">${Object.entries(o.vals||{}).map(([k,v])=>`${esc(k)}: ${esc(v)}`).join(" · ")||"—"}</div>`}
+ ${A_?`<h3>🔒 Private notes (client cannot see)</h3><textarea id="nt">${esc(note)}</textarea><button class="s" onclick="saveNote()">Save note</button>`:""}</div>
+ <div class="card"><h2>Price & payments</h2>${A_?`<div class="row"><div><label>Amount to charge (${esc(CUR[S.currency]||S.currency)})</label><input type="number" id="pr" value="${o.price??""}" style="width:150px"></div><button class="p s" style="align-self:flex-end" onclick="sendPrice()">Send to client</button></div><div class="mu">Status: ${pr}</div>`
+  :pr=="proposed"?`<p><b>Amount charged: ${money(o.price,o.currency)}</b></p><div class="row"><button class="p" onclick="respPrice(true)">Confirm</button><button onclick="respPrice(false)">Query / decline</button></div>`:pr=="none"?'<p class="mu">The tailor will send the amount soon.</p>':`<p>Amount charged: <b>${money(o.price,o.currency)}</b> ${pr=="declined"?'<span class="bad">(you queried it — see messages)</span>':'<span class="ok">✔ confirmed</span>'}</p>`}
+ ${pr=="confirmed"||A_?`<p>Paid <b>${money(paid(o),o.currency||S.currency)}</b> · Balance <b class="${bal(o)>0?"warn":"ok"}">${money(bal(o),o.currency||S.currency)}</b></p>`:""}
+ ${(o.payments||[]).map(p=>`<div class="row sp" style="border-top:1px solid var(--bd);padding:6px 0"><span>${fmt(p.created_at)} · ${money(p.amount,o.currency||S.currency)} · ${esc(p.method)} ${p.reference?"· "+esc(p.reference):""} <span class="pill">${esc(p.status)}</span></span>${pimg(p.screenshot,"")}${A_&&p.status=="pending"?`<span><button class="s p" onclick="payDecision('${p.id}','confirmed','${o.id}')">Confirm</button> <button class="s x" onclick="payDecision('${p.id}','rejected','${o.id}')">Reject</button></span>`:""}</div>`).join("")}
+ ${!A_&&pr=="confirmed"&&bal(o)>0?`<h3>Made a payment? Upload proof</h3>${S.pay_info?`<div class="mu" style="white-space:pre-wrap">Pay to: ${esc(S.pay_info)}</div>`:""}<div class="g2"><div><label>Amount paid</label><input type="number" id="pa"></div><div><label>Method</label><select id="pm"><option value="momo">Mobile money<option value="bank">Bank</select></div></div><label>Transaction reference</label><input id="prf"><label>Screenshot (required)</label><input type="file" accept="image/*" id="psc"><p><button class="p" id="pbtn" onclick="payNow()">Submit payment proof</button></p>`:""}
+ ${A_?`<h3>Record cash payment</h3><div class="row"><input type="number" id="ca" placeholder="Amount" style="width:140px"><button class="s" onclick="cashPay()">Add (confirmed)</button></div>`:""}
+ <p><button class="p" onclick="showInv()">Invoice</button></p></div>
+ <div class="card"><h2>Messages</h2><div id="thread">${msgsHTML(ms)}</div><div class="row" style="margin-top:8px"><input style="flex:1" id="mi" placeholder="Write a message…"><button class="p s" onclick="sendMsg()">Send</button></div></div>`}
+const upd=async x=>{const{error}=await sb.from("orders").update(x).eq("id",A);if(error)err(error);return!error};
+async function setStatus(s){if(await upd({status:s,...(s=="Ready"&&!CO.ready_date?{ready_date:new Date().toISOString().slice(0,10)}:{})})){ping("status",A);render()}}
+async function setDate(k,v){await upd({[k]:v||null});toast("Saved")}
+async function sendPrice(){const v=+$("#pr").value;if(!(v>0))return toast("Enter an amount");if(await upd({price:v,currency:S.currency,price_status:"proposed"})){ping("price",A);toast("Sent to client");render()}}
+async function respPrice(ok){const{error}=await sb.rpc("respond_price",{p_order:A,p_accept:ok});if(error)return err(error);ping("price_response",A);if(!ok)toast("Please explain in a message below");render()}
+async function payNow(){const a=+$("#pa").value,f=$("#psc").files[0];if(!(a>0)||!f)return toast("Enter the amount and attach the screenshot");$("#pbtn").disabled=true;
+ try{const p=await up(f,1000),{error}=await sb.from("payments").insert({order_id:A,client_id:U.id,amount:a,method:$("#pm").value,reference:$("#prf").value.trim(),screenshot:p});if(error)throw error;ping("payment",A);toast("Sent — the tailor will confirm it");render()}catch(e){err(e);$("#pbtn").disabled=false}}
+async function payDecision(id,st,oid){const{error}=await sb.from("payments").update({status:st}).eq("id",id);if(error)return err(error);ping("payment_update",oid);render()}
+async function cashPay(){const a=+$("#ca").value;if(!(a>0))return;const{error}=await sb.from("payments").insert({order_id:A,client_id:CO.client_id,amount:a,method:"cash",status:"confirmed"});error?err(error):render()}
+async function saveNote(){const{error}=await sb.from("admin_notes").upsert({order_id:A,note:$("#nt").value});error?err(error):toast("Saved privately")}
+async function saveMeas(){const m={};document.querySelectorAll("[data-m]").forEach(i=>{if(i.value)m[i.dataset.m]=i.value});if(await upd({vals:m})){await sb.from("measurements").insert({client_id:CO.client_id,gender:CO.gender,age_group:CO.age_group,unit:CO.unit,vals:m});toast("Saved")}}
+async function sendMsg(){const b=$("#mi").value.trim();if(!b)return;const{error}=await sb.from("messages").insert({order_id:A,body:b,from_admin:isA()});if(error)return err(error);ping("message",A);$("#mi").value="";refreshMsgs()}
+/* ----- shop ----- */
+function useGps(){navigator.geolocation.getCurrentPosition(p=>{$("#s_gps_lat").value=p.coords.latitude.toFixed(6);$("#s_gps_lng").value=p.coords.longitude.toFixed(6)},()=>toast("Location permission denied"))}
+async function saveShop(){const g=k=>$("#s_"+k).value.trim(),r={id:1};["name","email","phone","address_mail","location","gps_lat","gps_lng","currency","pay_info","invoice_note"].forEach(k=>r[k]=g(k));r.currency=(r.currency||"GHS").toUpperCase();r.logo_path=S.logo_path||null;
+ try{const f=$("#s_logo").files[0];if(f){const b=await shrink(f,300),p="logo-"+Date.now()+".jpg",{error}=await sb.storage.from("branding").upload(p,b,{contentType:"image/jpeg"});if(error)throw error;r.logo_path=p}
+  let e=(await sb.from("shop").upsert(r)).error;if(e)throw e;e=(await sb.from("shop_private").upsert({id:1,admin_email:g("ae"),admin_whatsapp:g("aw")})).error;if(e)throw e;S=r;toast("Saved");render()}catch(e){err(e)}}
+/* ----- invoice ----- */
+function invHTML(){const o=CO,c=o.currency||S.currency,lg=logoUrl();return `<div style="display:flex;gap:12px;align-items:center">${lg?`<img src="${lg}" style="width:64px;height:64px;object-fit:contain" alt="">`:""}<div><b style="font-size:18px">${esc(S.name||"Dressmaking Studio")}</b><br><small>${esc(S.address_mail)}<br>${esc(S.location)}${mapsUrl()?` · ${mapsUrl()}`:""}<br>${esc(S.email)} ${esc(S.phone)}</small></div></div>
+ <h2 style="margin:14px 0 2px">INVOICE ${esc(o.tag)}</h2><div>Date: ${fmt(Date.now())}</div><p><b>${esc(o.profiles?.name)}</b><br>${esc(o.profiles?.phone)}</p>
+ <table><tr><th>Item</th><th>Claim by</th><th style="text-align:right">Amount</th></tr><tr><td>${esc(o.part)} — ${esc((o.style||"").slice(0,140))}<br><small>Fabric: ${esc(o.fabric)}</small></td><td>${fmt(o.claim_date)}</td><td style="text-align:right">${money(o.price,c)}</td></tr></table>
+ ${(o.payments||[]).filter(p=>p.status=="confirmed").map(p=>`<div style="text-align:right;font-size:13px">Payment ${fmt(p.created_at)} (${esc(p.method)}): ${money(p.amount,c)}</div>`).join("")}
+ <p style="text-align:right">Total paid: ${money(paid(o),c)}<br><b>Balance due: ${money(bal(o),c)}</b></p><p style="font-size:12px">Present this invoice (${esc(o.tag)}) when collecting. ${esc(S.invoice_note)}</p>`}
+function showInv(){const d=document.createElement("div");d.id="ov";d.innerHTML=`<div class="row" style="max-width:640px;margin:0 auto 10px"><button class="p" onclick="dlInv()">Download</button><button onclick="window.print()">Print / Save as PDF</button><button onclick="$('#ov').remove()">Close</button></div><div class="inv">${invHTML()}</div>`;document.body.append(d)}
+function dlInv(){const h=`<!DOCTYPE html><meta charset="utf-8"><title>Invoice ${esc(CO.tag)}</title><body style="font-family:sans-serif;max-width:640px;margin:24px auto">${invHTML()}</body>`,a=document.createElement("a");a.href=URL.createObjectURL(new Blob([h],{type:"text/html"}));a.download=CO.tag+"-invoice.html";document.body.append(a);a.click();a.remove()}
+boot();
+</script></body></html>
